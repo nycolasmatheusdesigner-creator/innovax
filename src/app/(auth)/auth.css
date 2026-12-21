@@ -1,0 +1,34 @@
+/* Login V5 — copiado de referencias/html/innovax-01-login-v5.html; seletores limitados a .login-page. */
+.login-page{--primary:#dc2873;--muted:#a1a1aa;color-scheme:dark;min-height:100svh;background:#101012;color:#fafafa;font-family:var(--font-inter),Inter,Arial,sans-serif}
+.login-page main{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:36px 20px;margin:0}
+.login-page .login-panel{width:100%;max-width:410px;text-align:center}
+.login-page .official-logo{display:block;width:200px;max-width:65%;height:auto;margin:0 auto 20px}
+.login-page .access{font-size:10px;letter-spacing:2px;color:#a1a1aa;font-weight:600;margin-bottom:26px}
+.login-page .form-wrap{background:#1b1b1f;border:1px solid #303036;border-radius:20px;padding:32px;text-align:left;box-shadow:0 18px 60px #0003}
+.login-page h1{font-size:25px;letter-spacing:-.8px;text-align:center;margin:0 0 9px}
+.login-page .login-intro{text-align:center;color:var(--muted);font-size:14px;margin:0 0 28px;line-height:1.5}
+.login-page label{display:block;font-size:13px;font-weight:600;margin-bottom:9px}
+.login-page .field{margin-bottom:20px}
+.login-page .input-wrap{position:relative}
+.login-page input[type=email],.login-page input[type=password],.login-page input[type=text]{width:100%;height:50px;border:1px solid #38383e;border-radius:9px;background:#121214;padding:0 43px;font:inherit;font-size:14px;color:#fff;outline:none}
+.login-page input::placeholder{color:#92929d}
+.login-page input:focus{border-color:var(--primary);box-shadow:0 0 0 3px #dc287325}
+.login-page .input-icon{position:absolute;left:14px;top:15px;color:#9999a3;pointer-events:none}
+.login-page .eye{position:absolute;right:8px;top:8px;background:none;border:0;color:#9999a3;padding:7px;cursor:pointer}
+.login-page .between{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin:4px 0 24px}
+.login-page .remember{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:#b8b8c0}
+.login-page input[type=checkbox]{accent-color:var(--primary);width:16px;height:16px;margin:0}
+.login-page a{color:#ff69aa;text-decoration:none;font-weight:600}
+.login-page .submit{width:100%;height:50px;background:var(--primary);color:white;border:0;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.login-page .submit:hover{background:#bd1e60}
+.login-page .submit:disabled{opacity:.7;cursor:wait}
+.login-page .notice{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--muted);font-size:12px;margin-top:24px}
+.login-page .footer{color:#85858f;font-size:11px;margin-top:18px}
+.login-page .message{font-size:13px;line-height:1.5;color:#ff9bc8;margin-top:14px}
+.login-page .message:empty{display:none}
+.login-page .message.ok{color:#9be3bf}
+.login-page button:focus-visible,.login-page a:focus-visible{outline:2px solid #ff69aa;outline-offset:3px}
+.login-page svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.login-page .notice svg{width:16px;height:16px}
+.login-page .back{display:block;text-align:center;font-size:12px;margin-top:18px}
+@media(max-width:420px){.login-page .form-wrap{padding:24px 18px}.login-page main{padding:28px 16px}.login-page .official-logo{width:170px}.login-page .between{font-size:11px}}

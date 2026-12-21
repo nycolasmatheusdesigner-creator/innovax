@@ -1,0 +1,11 @@
+# INNOVAX — instruções permanentes
+- Leia README.md, PROMPT_MESTRE.md, docs/*.md, banco/*.sql e tests/aceitacao.md antes de programar.
+- Produza uma aplicação única em português do Brasil, moeda BRL, medidas em metros/m², timezone America/Bahia. Não crie multi-tenant, marketing ou cadastro público.
+- Referências aprovadas são imutáveis. Reutilize o menu da tela 02 V4 como um componente Sidebar único em todas as rotas internas. Login V5 é exceção. Financeiro V2 é versão vigente. Preserve logo, proporções, cores, gradientes, espaçamento, estados ativos, modo recolhido e mobile.
+- Não copie a lógica demonstrativa (localStorage, perfis selecionáveis, valores hardcoded) para produção. O servidor calcula e valida os preços; documentos públicos não incluem custos.
+- Autenticação real e autorização por perfil no servidor e na persistência. Perfil Atendente nunca recebe custos, lucro ou margem, nem em respostas de API, exportações, erros, logs de cliente ou HTML. Sem credenciais no navegador.
+- Valores monetários em centavos inteiros ou decimal exato; não use float para decisões financeiras. Preserve snapshots de preço, custo privado e descrição em documentos confirmados.
+- A aprovação de orçamento não é recebimento; uma venda PDV é um registro único, com pagamentos vinculados. Não contabilize transferência, abertura, sangria ou suprimento como receita/despesa automaticamente. Não duplique custo previsto e custo real.
+- Adote transações e idempotência nos comandos de venda, aprovação, recebimento, pagamento de despesa e fechamento de caixa. Não permita apagar movimentações confirmadas; use estornos auditados.
+- Antes de cada etapa, explique o plano, rode testes, compare visualmente desktop e mobile e registre decisões e pendências. Não declare pronto se não passou nos testes. Não faça deploy nem migração em produção sem autorização.
+- Não invente dados fiscais, contatos, prazo, preços adicionais, taxas, impostos ou condições da INNOVAX. Use configuração e dados demonstrativos separados.

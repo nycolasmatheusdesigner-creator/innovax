@@ -1,0 +1,34 @@
+/* Pedidos e terceirizados: mesmo visual das telas de orçamento e cadastros. */
+.ctable .sub{display:block;color:#706976;font-size:11px;font-weight:500;margin-top:2px}
+.ctable td.atrasado{color:#b42335;font-weight:700}.ctable .ok{color:#24734d;font-weight:700}
+.etapapill{display:inline-block;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:700;background:#f4e8f2;color:#8d3262;margin:0 4px 4px 0}
+.etapapill.arte_em_aprovacao{background:#e9e4fa;color:#5b3f99}.etapapill.producao{background:#e4effa;color:#1f5d99}
+.etapapill.pronto,.etapapill.instalacao{background:#e1f2ec;color:#24734d}.etapapill.entregue{background:#ecebee;color:#4c4652}
+.etapapill.cancelado{background:#ffe4e6;color:#b42335}
+.etapapill.a_enviar{background:#fff0df;color:#99520e}.etapapill.enviado{background:#e9e4fa;color:#5b3f99}
+.etapapill.chegou{background:#e1f2ec;color:#24734d}.etapapill.problema{background:#ffe4e6;color:#b42335}
+.pstepper{display:flex;gap:6px;flex-wrap:wrap;padding:14px;margin-bottom:16px}
+.pstepper li{list-style:none;flex:1;min-width:110px;padding:10px;border-radius:10px;background:#f6f1f5;color:#706976;font-size:12px;font-weight:700;display:grid;gap:3px}
+.pstepper li span{font-size:10px;letter-spacing:.08em}.pstepper li.feito{background:#efe3ec;color:#8d3262}
+.pstepper li.atual{background:linear-gradient(125deg,#211923,#74264f);color:#fff}
+.pstepper{margin:0 0 16px}.pstepper-wrap{display:grid;gap:10px;margin-bottom:16px}
+.pacoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pacoes .primary,.pacoes .editclient{padding:10px 14px}
+.pacoes select{border:1px solid #e6dce7;border-radius:10px;padding:10px;font:inherit;background:#fff}
+.plinha{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1e9f0}
+.plinha:last-child{border-bottom:0}.plinha small{display:block;color:#706976}.plinha>div:first-child{min-width:0;flex:1}
+.plinha .acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.plinha .acoes .editclient{padding:7px 10px;font-size:12px}
+.pfornecedor{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.pfornecedor select{flex:1;min-width:180px;padding:8px!important}
+.pfornecedor .editclient{padding:8px 10px;font-size:12px}
+.pupload{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px;border:1px dashed #e0c6d6;border-radius:10px;background:#fdf8fb}
+.pupload input[type=file]{flex:1;min-width:200px;border:0!important;padding:0!important;background:none!important}
+.pprova{color:#24734d;font-weight:700;font-size:12px}
+.phist{display:grid;gap:8px;max-height:320px;overflow:auto}.phist div{font-size:13px;display:grid;gap:2px}.phist small{color:#706976}
+.pvalores p{display:flex;justify-content:space-between;gap:8px;margin:0}.pvalores{display:grid;gap:6px}
+.pparcela.paga b{color:#24734d}.precebido.cancelado{opacity:.55;text-decoration:line-through}
+.qsummary .pbloco{display:grid;gap:8px;padding-top:12px;border-top:1px solid #f1e9f0}
+.qsummary .pbloco h3{font-size:14px;margin:0}
+.qsummary .pbloco .qfields label{min-width:110px}
+.pstorage{height:8px;border-radius:99px;background:#f1e9f0;overflow:hidden;margin-top:8px}.pstorage span{display:block;height:100%;background:linear-gradient(90deg,#e0408f,#74264f)}
+@media(max-width:640px){.pstepper li{min-width:calc(50% - 6px)}.plinha{flex-wrap:wrap}.plinha .acoes{justify-content:flex-start}}
+.qsection input[type=date],.qsection input[type=datetime-local]{min-width:0;max-width:100%}.qfields label{min-width:0}.qfields label>*{min-width:0}
+.clienthero p a{color:#ffd1e6;text-decoration:underline;font-weight:700}.qsection label.check{display:flex;align-items:center;gap:8px;font-weight:600}.qsection label.check input{width:auto}

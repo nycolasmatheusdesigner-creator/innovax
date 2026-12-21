@@ -1,0 +1,73 @@
+/* Financeiro (etapa 4) */
+.fabas{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.fabas a{padding:9px 14px;border-radius:999px;border:1px solid #e9dce8;background:#fff;color:#4b3f4f;font-size:13px;font-weight:600;text-decoration:none}
+.fabas a[aria-current=page]{background:#211923;color:#fff;border-color:#211923}
+.fmes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fmes a,.fmes span{padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600}
+.fmes a{background:#ffffff22;color:#fff;border:1px solid #ffffff44;text-decoration:none}
+.fmes span{color:#fff;min-width:140px;text-align:center}
+.fmes span::first-letter,.ftip b::first-letter{text-transform:uppercase}
+.fcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.fcard{display:grid;gap:4px;border:1px solid #e8e0e9;border-radius:18px;background:linear-gradient(145deg,#fff,#f8f3f9);padding:17px;box-shadow:0 6px 20px #38213a09;color:#211923;text-decoration:none}
+a.fcard:hover{border-color:#dc2873}
+.fcard small{color:#776b7b;font-size:12px;font-weight:600}
+.fcard strong{font-size:24px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.fcard span{color:#706976;font-size:12px}
+.fcard .fvar{font-weight:700}
+.fcard .fvar.sobe{color:#24734d}.fcard .fvar.desce{color:#b42335}
+.fcard.perigo strong{color:#b42335}
+.favisos{display:grid;gap:8px;margin-bottom:14px}
+.favisos p{margin:0}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.fgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.fsec{display:grid;gap:12px;align-content:start}
+.fsec h2{margin:0;font-size:16px}
+.fsec .hint{margin:0}
+.fdre{display:grid;gap:6px;font-size:13px}
+.fdre p{display:flex;justify-content:space-between;gap:10px;margin:0;font-variant-numeric:tabular-nums}
+.fdre p.total{border-top:1px solid #eee5ee;padding-top:8px;font-weight:700}
+.fdre p.menos span:last-child{color:#706976}
+.fbarra{height:10px;border-radius:999px;background:#f1e8f0;overflow:hidden}
+.fbarra span{display:block;height:100%;background:#b91d60;border-radius:999px}
+.fbarra.alerta span{background:#b42335}
+.franking{display:grid;gap:8px}
+.franking .linha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13px}
+.franking .linha b{font-variant-numeric:tabular-nums}
+.franking .linha .fbarra{grid-column:1/-1;height:6px}
+.franking .linha small{grid-column:1/-1;color:#706976}
+.fsocios{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.fsocios div{padding:12px;border-radius:12px;background:#f9f3f8;display:grid;gap:2px}
+.fsocios small{color:#706976;font-size:12px}
+.fsocios b{font-size:18px;font-variant-numeric:tabular-nums}
+/* gráfico de fluxo de caixa */
+.fchart{position:relative}
+.fchart svg{display:block;width:100%;height:auto;overflow:visible}
+.fchart .eixo{font-size:11px;fill:#827784}
+.fchart .grade{stroke:#eee5ee;stroke-width:1}
+.fchart .rot{font-size:11px;font-weight:700;fill:#251c29}
+.flegenda{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#4b3f4f}
+.flegenda i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.ftip{position:absolute;pointer-events:none;background:#211923;color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;display:grid;gap:2px;white-space:nowrap;transform:translate(-50%,-110%);box-shadow:0 6px 18px #0003}
+.ftip b{display:block}
+.ftip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.ftabela{font-size:12px}
+.ftabela summary{cursor:pointer;color:#a82060;font-weight:600}
+.ftabela table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+.ftabela td,.ftabela th{padding:6px 8px;border-bottom:1px solid #eee5ee;text-align:right}
+.ftabela td:first-child,.ftabela th:first-child{text-align:left}
+/* listas */
+.fvalor{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fneg{color:#b42335}
+.fpos{color:#24734d}
+.ctable td.atrasado{color:#b42335;font-weight:600}
+.fform{display:grid;gap:12px}
+.fform label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.fform input:not([type=checkbox]):not([type=radio]),.fform select,.fform textarea{width:100%;border:1px solid #e6dce7;border-radius:10px;padding:11px;background:#fff;color:#251c29;font:inherit;min-width:0}
+.fform .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fform label.check{display:flex;align-items:center;gap:8px}
+.fform .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.fcaixa{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.fcaixa div{padding:12px;border-radius:12px;background:#f9f3f8;display:grid;gap:4px;font-size:12px}
+.fcaixa b{font-size:16px;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.fcards{grid-template-columns:repeat(2,minmax(0,1fr))}.fgrid,.fgrid3{grid-template-columns:1fr}}
+@media(max-width:500px){.fchart .eixo{font-size:19px}.fchart .eixo.alt{display:none}.fchart .rot{font-size:20px}.fcard{padding:13px}.fcard strong{font-size:19px}.fform .pair{grid-template-columns:1fr}}

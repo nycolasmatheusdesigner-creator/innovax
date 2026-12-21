@@ -1,0 +1,6 @@
+[
+  { "nome": "Álvaro", "email": "alvaro@exemplo.com", "perfil": "dono" },
+  { "nome": "Nycolas", "email": "nycolas@exemplo.com", "perfil": "dono" },
+  { "nome": "Vitória", "email": "vitoria@exemplo.com", "perfil": "atendente" },
+  { "nome": "Raquel", "email": "raquel@exemplo.com", "perfil": "atendente" }
+]

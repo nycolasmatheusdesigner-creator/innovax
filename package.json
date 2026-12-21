@@ -1,0 +1,38 @@
+{
+  "name": "innovax",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:banco": "node scripts/testar-banco.mjs",
+    "typecheck": "tsc --noEmit",
+    "usuarios:convidar": "node --env-file=.env.local scripts/convidar-usuarios.mjs",
+    "usuarios:teste": "node --env-file=.env.local scripts/criar-logins-teste.mjs",
+    "test:nuvem": "node --env-file=.env.local scripts/testar-nuvem.mjs"
+  },
+  "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
