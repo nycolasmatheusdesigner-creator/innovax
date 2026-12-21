@@ -1,0 +1,111 @@
+# Backup diário do banco do Sistema Innovax (Supabase), criptografado, guardado por 7 dias.
+# Todo dia também RESTAURA a cópia num banco Supabase descartável e confere as contagens:
+# se a restauração falhar, o GitHub avisa por e-mail.
+# Segredos (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL  conexão "Session pooler" do Sistema Innovax, com a senha do banco
+#   BACKUP_SENHA     frase para criptografar (guarde também fora do GitHub)
+name: Backup diário do banco
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # 03:00 em Salvador
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/backup.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+      LOCAL_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - name: Conferir segredos
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Falta o segredo SUPABASE_DB_URL"; exit 1; }
+          test -n "$BACKUP_SENHA" || { echo "::error::Falta o segredo BACKUP_SENHA"; exit 1; }
+          case "$SUPABASE_DB_URL" in
+            *yffqxjklmsvyngnwpcoq*) ;;
+            *) echo "::error::SUPABASE_DB_URL não é do Sistema Innovax"; exit 1 ;;
+          esac
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Preparar psql 17
+        run: |
+          docker pull -q postgres:17
+          cat > "$RUNNER_TEMP/psql" <<'EOF'
+          #!/usr/bin/env bash
+          exec docker run --rm -i --network host -v "$PWD:/w" -w /w postgres:17 psql "$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/psql"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          cat > "$RUNNER_TEMP/contagens.sql" <<'EOF'
+          select format('%s.%s=%s', n.nspname, c.relname,
+                 (xpath('/row/c/text()', query_to_xml(format('select count(*) c from %I.%I', n.nspname, c.relname), false, true, '')))[1])
+          from pg_class c join pg_namespace n on n.oid = c.relnamespace
+          where c.relkind = 'r' and (n.nspname = 'public' or (n.nspname = 'auth' and c.relname = 'users'))
+          order by 1;
+          EOF
+          cp "$RUNNER_TEMP/contagens.sql" contagens.sql
+
+      - name: Copiar o banco (papéis, estrutura e dados)
+        run: |
+          mkdir -p backup
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -At -f contagens.sql > backup/contagens.txt
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > backup/feito_em.txt
+          ls -la backup
+          echo "Tabelas copiadas: $(wc -l < backup/contagens.txt)"
+
+      - name: Teste de restauração (banco Supabase descartável)
+        run: |
+          mkdir -p teste && cd teste
+          supabase init --force > /dev/null
+          supabase db start
+          cd ..
+          psql "$LOCAL_DB_URL" --single-transaction -v ON_ERROR_STOP=1 -q \
+            -f backup/roles.sql -f backup/schema.sql \
+            -c 'SET session_replication_role = replica' -f backup/data.sql
+          psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 -At -f contagens.sql > restaurado.txt
+          if diff -u backup/contagens.txt restaurado.txt; then
+            echo "Restauração conferida: todas as contagens batem."
+          else
+            echo "::error::A cópia restaurada não bate com o banco original."
+            exit 1
+          fi
+          grep -E '^public\.(clientes|pedidos|vendas_balcao|produtos)=|^auth\.users=' restaurado.txt
+
+      - name: Criptografar
+        run: |
+          dia=$(TZ=America/Bahia date +%F)
+          echo "DIA=$dia" >> "$GITHUB_ENV"
+          umask 077
+          printf '%s' "$BACKUP_SENHA" > "$RUNNER_TEMP/senha"
+          tar -czf - backup | gpg --batch --yes --pinentry-mode loopback --passphrase-file "$RUNNER_TEMP/senha" \
+            --symmetric --cipher-algo AES256 -o "innovax-banco-$dia.tar.gz.gpg"
+          shred -u "$RUNNER_TEMP/senha"
+          rm -rf backup restaurado.txt
+          ls -la innovax-banco-*.gpg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: innovax-banco-${{ env.DIA }}
+          path: innovax-banco-*.tar.gz.gpg
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error

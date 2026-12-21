@@ -1,0 +1,10 @@
+# PLANO B de hospedagem (Netlify grátis, uso comercial permitido). Não está em uso:
+# o sistema roda na Vercel. Como trocar em poucos minutos: README › "Plano B: Netlify".
+# A Netlify detecta o Next.js sozinha (adaptador OpenNext); aqui só fixamos build e Node.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"

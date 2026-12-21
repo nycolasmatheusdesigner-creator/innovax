@@ -44,6 +44,38 @@ Next.js 16 + Supabase (Auth e Postgres com RLS). Especificação e telas aprovad
 - **Financeiro:** a venda conta uma vez em vendido, recebido, caixa do dia, limite do MEI e rankings; custo copiado na hora da venda; cartão com taxa da maquininha. Abertura, suprimento, sangria e diferença de fechamento não são receita, despesa nem lucro.
 - **Cancelar venda:** a atendente cancela com motivo enquanto o caixa está aberto; depois do fechamento, só o dono. Nada é apagado. A mesma venda enviada duas vezes (clique duplo, internet lenta) é gravada uma vez só.
 
+## Dia da virada — publicar e começar a usar
+**Hospedagem:** Vercel Hobby (grátis, endereço `*.vercel.app`). Risco aceito pelo dono: o plano Hobby é para uso não comercial e a Vercel pode suspender; por isso existe o Plano B (Netlify) abaixo.
+
+### Publicar na Vercel
+1. `VERCEL_TOKEN` no `.env.local` (Vercel › Account Settings › Tokens). Use sempre `bash scripts/vercel.sh <comando>` (o token não aparece).
+2. Variáveis no projeto da Vercel (Production):
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (públicas, vão para o navegador);
+   - `SUPABASE_SECRET_KEY` — **Sensitive**, só servidor, nunca com `NEXT_PUBLIC`;
+   - `SITE_URL` = endereço publicado (ex.: `https://innovax.vercel.app`).
+3. `SITE_URL` do `.env.local` com o endereço publicado e `npm run auth:configurar -- --simular`, depois `npm run auth:configurar`: endereço do site e dos links, cadastro aberto desligado, senha mínima 8, e-mails de convite e nova senha em português.
+4. **Gmail da gráfica** (convites e “esqueci a senha”): ligue a verificação em duas etapas na conta Google, crie uma **senha de app**, ponha `GMAIL_SMTP_USER` e `GMAIL_APP_PASSWORD` no `.env.local` e rode `npm run auth:configurar` de novo. Sem isso os e-mails saem pelo servidor padrão do Supabase (poucos por hora).
+
+### Plano B: Netlify (grátis, uso comercial permitido)
+Já configurado em `netlify.toml`. Para trocar (cerca de 10 minutos):
+1. netlify.com › **Sign up with GitHub** › *Add new project › Import from Git* › repositório `innovax` (branch `main`). Build e pasta vêm do `netlify.toml`.
+2. *Site configuration › Environment variables*: as mesmas 4 variáveis da Vercel; marque `SUPABASE_SECRET_KEY` como **secret** e com escopo só *Functions/Runtime*.
+3. Depois do primeiro deploy, troque `SITE_URL` (Netlify e `.env.local`) pelo endereço `*.netlify.app` e rode `npm run auth:configurar`.
+4. Limite do grátis: 300 créditos/mês (cada deploy gasta 15; tráfego 20 por GB). Se acabar, o site pausa até o mês virar — evite publicar muitas vezes por dia.
+
+### Backup diário (fora do Supabase)
+O plano grátis do Supabase não guarda backups. O repositório **privado** `innovax-backups` roda todo dia às 03:00, criptografa a cópia, guarda 7 dias e **testa a restauração** num banco descartável. Arquivos e instruções em `infra/innovax-backups/` (copiados para aquele repositório). Não inclui as artes do Storage.
+
+### Lançar os pedidos que já estavam em andamento
+Crie o orçamento normalmente e, em **Cliente aprovou**, o dono informa a **data real em que o cliente aprovou** (até 1 ano para trás, nunca no futuro). A venda conta nesse dia — no mês certo do MEI — e o histórico registra “lançado depois”. A atendente sempre aprova com a data de hoje. Lance os pagamentos já recebidos com a data real em que entraram.
+
+### Limpeza dos dados de teste (só com a confirmação do dono)
+1. `npm run virada:simular` — **só lê**: mostra o que sai, o que fica, a numeração que volta para 1, os logins que serão bloqueados e os arquivos de teste no Storage.
+2. Antes de limpar: backup do dia conferido e os donos reais já entrando no sistema.
+3. `npm run virada:simular -- --apagar-arquivos CONFIRMO` (artes de teste no Storage).
+4. `bash scripts/supabase.sh db query --remote --yes -f supabase/virada/limpeza.sql` — numa transação só: apaga clientes, orçamentos, pedidos, compras, contas, despesas lançadas, retiradas, caixa, vendas e auditoria; zera as numerações; remove a categoria “Ferramentas”; **bloqueia** (não apaga) Dono Teste e Atendente Teste. Mantém produtos, preços, custos, tabelas, fornecedores (Inovar e Expresso), configurações, taxas e despesas fixas.
+5. Depois disso `npm run test:nuvem` deixa de funcionar (usa os logins de teste bloqueados).
+
 ## Supabase CLI
 Use sempre `bash scripts/supabase.sh <comando>` (ex.: `bash scripts/supabase.sh projects list`, `bash scripts/supabase.sh db push --remote --dry-run`). O script carrega `SUPABASE_ACCESS_TOKEN` do `.env.local` (fora do Git) e não depende do login compartilhado do Windows. Antes de gravar, confira que o alvo é **Sistema Innovax (yffqxjklmsvyngnwpcoq)**.
 
@@ -54,12 +86,8 @@ Use sempre `bash scripts/supabase.sh <comando>` (ex.: `bash scripts/supabase.sh 
 4. Aplique as migrações: `supabase db push`.
 5. (Só desenvolvimento) dados de teste: `supabase db query --linked -f supabase/demo/demo_etapa1.sql`.
 6. No painel do Supabase → Authentication:
-   - **Sign In / Providers**: desligue “Allow new users to sign up” (acesso só por convite).
-   - **URL Configuration**: Site URL `http://localhost:3000` (em produção, o domínio da Vercel) e adicione `http://localhost:3000/**` em Redirect URLs.
-   - **Emails → Invite user**: troque o link por
-     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/definir-senha`
-   - **Emails → Reset password**: troque o link por
-     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/definir-senha`
+   - Feito por `npm run auth:configurar` (veja “Dia da virada”): cadastro aberto desligado, Site URL e Redirect URLs, e-mails em português com o link
+     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/definir-senha` (e `type=recovery` para nova senha).
 7. Usuários: copie `scripts/usuarios.exemplo.json` para `scripts/usuarios.json` (fora do Git), preencha os e-mails e rode `npm run usuarios:convidar`. O perfil só é definido por esse script, nunca pela tela.
 
 ## Rodar e testar
@@ -67,7 +95,7 @@ Use sempre `bash scripts/supabase.sh <comando>` (ex.: `bash scripts/supabase.sh 
 - `npm test` — margem (CALC-03, CALC-04), conversão de valores, bobina/emenda, laser e carrinho da venda rápida (63 testes).
 - `npm run usuarios:teste` — cria/recria os logins de teste (dono e atendente) com senha nova, salvos em `scripts/logins-teste.json` (fora do git).
 - `npm run test:nuvem` — entra com esses logins no banco da nuvem e confere as permissões (144 testes, etapas 1 a 5).
-- `npm run test:banco` — aplica as migrações num Postgres em memória (PGlite) e roda os testes de permissão e de contas das etapas 1 a 5 (253, incluindo PDV-01 a PDV-06), sem tocar na nuvem.
+- `npm run test:banco` — aplica as migrações num Postgres em memória (PGlite) e roda os testes de permissão e de contas das etapas 1 a 5 e da virada (262, incluindo PDV-01 a PDV-06), sem tocar na nuvem.
 - `supabase db query --linked -f supabase/tests/rls_etapa1.sql` — permissões por perfil e restrições do banco; roda numa transação desfeita no fim (não grava nada).
 - `npm run typecheck`, `npm run lint`, `npm run build`.
 

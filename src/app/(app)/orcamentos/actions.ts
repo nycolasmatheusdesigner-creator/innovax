@@ -292,11 +292,17 @@ export type RespostaAprovar = { ok: true; pedidoId: string; numero: string } | {
 type ItemParaPedido = ItemVendido & { id: string; ordem: number; custos: { escolhas: Record<string, unknown> } | null };
 
 /** "Cliente aprovou": aprova o orçamento e cria o pedido numa só gravação. Repetir devolve o mesmo pedido. */
-export async function aprovarOrcamento(id: string, forma: FormaPagamentoPedido): Promise<RespostaAprovar> {
+export async function aprovarOrcamento(id: string, forma: FormaPagamentoPedido, aprovadoEm?: string): Promise<RespostaAprovar> {
   const usuario = await obterUsuario();
   if (!usuario || usuario.perfil === "producao") return { ok: false, erro: "Seu perfil não tem permissão para orçamentos." };
   if (!z.uuid().safeParse(id).success) return { ok: false, erro: "Orçamento inválido." };
   if (!["metade", "cartao", "antecipado"].includes(forma)) return { ok: false, erro: "Escolha como o cliente vai pagar." };
+  // Data real da aprovação (pedidos que já estavam em andamento): só o dono informa data anterior.
+  const hoje = hojeBahia();
+  const dataAprovacao = aprovadoEm || hoje;
+  if (!z.iso.date().safeParse(dataAprovacao).success) return { ok: false, erro: "Data de aprovação inválida." };
+  if (dataAprovacao > hoje) return { ok: false, erro: "A data em que o cliente aprovou não pode ser no futuro." };
+  if (dataAprovacao < hoje && usuario.perfil !== "dono") return { ok: false, erro: "Só o dono pode lançar um pedido com data anterior a hoje." };
 
   const admin = criarClienteAdmin();
   const { data: o, error } = await admin
@@ -328,7 +334,7 @@ export async function aprovarOrcamento(id: string, forma: FormaPagamentoPedido):
 
   const { data, error: erroAprovar } = await admin.rpc("aprovar_orcamento", {
     p_id: id,
-    p: { versao: o.versao, forma_pagamento: forma, itens },
+    p: { versao: o.versao, forma_pagamento: forma, aprovado_em: dataAprovacao, itens },
     p_ator: usuario.id,
   });
   if (erroAprovar) return erroBanco(erroAprovar);

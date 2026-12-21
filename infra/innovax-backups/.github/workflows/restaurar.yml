@@ -1,0 +1,62 @@
+# Restaura um backup num projeto Supabase NOVO (vazio). Só roda quando alguém clica em "Run workflow".
+# Nunca restaura por cima do Sistema Innovax em uso: se o destino for o projeto atual, recusa.
+# Segredos necessários: BACKUP_SENHA e DESTINO_DB_URL (Session pooler do projeto novo, com a senha).
+name: Restaurar backup (projeto novo)
+
+on:
+  workflow_dispatch:
+    inputs:
+      execucao:
+        description: "Número da execução do backup (Run ID, aparece no endereço da página da execução)"
+        required: true
+      confirmar:
+        description: 'Digite RESTAURAR para confirmar'
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  restaurar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DESTINO_DB_URL: ${{ secrets.DESTINO_DB_URL }}
+      BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+    steps:
+      - name: Conferências
+        env:
+          CONFIRMAR: ${{ inputs.confirmar }}
+        run: |
+          test "$CONFIRMAR" = "RESTAURAR" || { echo "::error::Confirmação não digitada."; exit 1; }
+          test -n "$DESTINO_DB_URL" || { echo "::error::Falta o segredo DESTINO_DB_URL"; exit 1; }
+          case "$DESTINO_DB_URL" in
+            *yffqxjklmsvyngnwpcoq*) echo "::error::Destino é o projeto em uso. Restaure num projeto NOVO."; exit 1 ;;
+          esac
+
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.execucao }}
+          github-token: ${{ github.token }}
+          path: baixado
+
+      - name: Descriptografar
+        run: |
+          umask 077
+          printf '%s' "$BACKUP_SENHA" > "$RUNNER_TEMP/senha"
+          arquivo=$(find baixado -name 'innovax-banco-*.tar.gz.gpg' | head -1)
+          test -n "$arquivo" || { echo "::error::Backup não encontrado nessa execução."; exit 1; }
+          gpg --batch --pinentry-mode loopback --passphrase-file "$RUNNER_TEMP/senha" -d "$arquivo" | tar -xzf -
+          shred -u "$RUNNER_TEMP/senha"
+          cat backup/feito_em.txt
+
+      - name: Restaurar no projeto novo
+        run: |
+          docker run --rm -i --network host -v "$PWD:/w" -w /w postgres:17 psql "$DESTINO_DB_URL" \
+            --single-transaction -v ON_ERROR_STOP=1 -q \
+            -f backup/roles.sql -f backup/schema.sql \
+            -c 'SET session_replication_role = replica' -f backup/data.sql
+          echo "Restaurado. Confira as contagens:"
+          cat backup/contagens.txt
+          rm -rf backup baixado

@@ -49,3 +49,6 @@ supabase/.branches/
 next-env.d.ts
 
 scripts/logins-teste.json
+
+# netlify (Plano B)
+.netlify

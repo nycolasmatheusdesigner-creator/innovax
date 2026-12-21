@@ -16,7 +16,7 @@ import {
   totalizar,
 } from "@/lib/orcamento/calculo";
 import { decimalParaInt, numeroBase, numeroMedida, percentual, reais, textoPercentual } from "@/lib/orcamento/numeros";
-import { CONDICOES, type Condicao, ROTULO_SITUACAO, ROTULO_UNIDADE, dataBR, textoPrazo } from "@/lib/orcamento/textos";
+import { CONDICOES, type Condicao, ROTULO_SITUACAO, ROTULO_UNIDADE, dataBR, hojeBahia, textoPrazo } from "@/lib/orcamento/textos";
 import { FORMAS_PAGAMENTO, type FormaPagamentoPedido } from "@/lib/pedidos/textos";
 import { aprovarOrcamento, criarClienteRapido, mudarStatusOrcamento, prepararWhatsApp, salvarOrcamento } from "./actions";
 import type { DadosEditor, ItemInicial, OrcamentoInicial } from "./tipos";
@@ -168,6 +168,7 @@ export function EditorOrcamento({
   const [textoManual, setTextoManual] = useState<string | null>(null);
   const [aprovando, setAprovando] = useState(false);
   const [formaPagamento, setFormaPagamento] = useState<FormaPagamentoPedido>(base?.condicao === "cartao" ? "cartao" : "metade");
+  const [dataAprovacao, setDataAprovacao] = useState(() => hojeBahia());
 
   const mudou = () => {
     setSujo(true);
@@ -341,7 +342,7 @@ export function EditorOrcamento({
   function aprovar() {
     if (!inicial) return;
     iniciar(async () => {
-      const r = await aprovarOrcamento(inicial.id, formaPagamento);
+      const r = await aprovarOrcamento(inicial.id, formaPagamento, dono ? dataAprovacao : undefined);
       if (!r.ok) {
         setAprovando(false);
         setMensagem({ tipo: "erro", texto: r.erro });
@@ -857,6 +858,17 @@ export function EditorOrcamento({
               </label>
             ))}
           </fieldset>
+          {dono && (
+            <label>
+              <span>Data em que o cliente aprovou</span>
+              <input type="date" value={dataAprovacao} max={hojeBahia()} onChange={(e) => setDataAprovacao(e.target.value)} />
+              <small className="hint">
+                {dataAprovacao && dataAprovacao < hojeBahia()
+                  ? `A venda vai contar em ${dataBR(dataAprovacao)}, no mês certo do MEI. Lance os pagamentos já recebidos com a data real.`
+                  : "Deixe hoje. Mude só para pedidos que já estavam em andamento antes do sistema."}
+              </small>
+            </label>
+          )}
           <div className="formactions">
             <button type="button" className="editclient" onClick={() => setAprovando(false)}>
               Voltar

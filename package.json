@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "usuarios:convidar": "node --env-file=.env.local scripts/convidar-usuarios.mjs",
     "usuarios:teste": "node --env-file=.env.local scripts/criar-logins-teste.mjs",
-    "test:nuvem": "node --env-file=.env.local scripts/testar-nuvem.mjs"
+    "test:nuvem": "node --env-file=.env.local scripts/testar-nuvem.mjs",
+    "virada:simular": "node --env-file=.env.local scripts/virada-simular.mjs",
+    "auth:configurar": "node --env-file=.env.local scripts/configurar-auth.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.2",
