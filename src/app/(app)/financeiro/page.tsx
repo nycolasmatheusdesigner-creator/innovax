@@ -4,6 +4,7 @@ import { exigirDono } from "@/lib/auth";
 import {
   type FinanceiroMes,
   brl,
+  contagem,
   margem,
   mesDoParametro,
   nomeMes,
@@ -178,7 +179,9 @@ export default async function PaginaFinanceiro({ searchParams }: PageProps<"/fin
           <h2>Lucro de {nomeMes(inicio)}</h2>
           <div className="fdre">
             <p>
-              <span>Vendido ({a.pedidos} pedido(s))</span>
+              <span>
+                Vendido ({a.pedidos} pedido(s){num(a.vendas_balcao) > 0 ? ` e ${a.vendas_balcao} venda(s) no balcão` : ""})
+              </span>
               <b className="fvalor">{brl(a.vendido)}</b>
             </p>
             <p className="menos">
@@ -198,7 +201,7 @@ export default async function PaginaFinanceiro({ searchParams }: PageProps<"/fin
               <span className="fvalor">{brl(-num(a.despesas_pedidos))}</span>
             </p>
             <p className="total">
-              <span>Lucro dos pedidos</span>
+              <span>Lucro das vendas</span>
               <span className="fvalor">{brl(a.lucro_pedidos)}</span>
             </p>
             <p className="menos">
@@ -223,7 +226,7 @@ export default async function PaginaFinanceiro({ searchParams }: PageProps<"/fin
           <p className="hint">
             {f.equilibrio === null
               ? "Precisa de vendas com lucro no mês para calcular."
-              : `Quanto precisa vender no mês para pagar as despesas, com a margem média dos pedidos de ${pct(margem(num(a.lucro_pedidos), num(a.vendido)))}.`}
+              : `Quanto precisa vender no mês para pagar as despesas, com a margem média das vendas de ${pct(margem(num(a.lucro_pedidos), num(a.vendido)))}.`}
           </p>
         </section>
       </div>
@@ -285,7 +288,7 @@ export default async function PaginaFinanceiro({ searchParams }: PageProps<"/fin
             linhas={f.tabelas.map((x) => ({
               nome: x.nome,
               valor: num(x.lucro),
-              detalhe: `${x.pedidos} pedido(s) · vendido ${brl(x.vendido)} · margem ${pct(margem(num(x.lucro), num(x.vendido)))}`,
+              detalhe: `${contagem(x.pedidos, x.balcao)} · vendido ${brl(x.vendido)} · margem ${pct(margem(num(x.lucro), num(x.vendido)))}`,
             }))}
             vazio="Nenhuma venda no mês."
           />
@@ -305,7 +308,7 @@ export default async function PaginaFinanceiro({ searchParams }: PageProps<"/fin
             linhas={f.clientes.map((x) => ({
               nome: x.nome,
               valor: num(x.vendido),
-              detalhe: `${x.pedidos} pedido(s) · lucro ${brl(x.lucro)}`,
+              detalhe: `${contagem(x.pedidos, x.balcao)} · lucro ${brl(x.lucro)}`,
             }))}
             vazio="Nenhuma venda no mês."
           />

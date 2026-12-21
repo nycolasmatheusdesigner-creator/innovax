@@ -81,6 +81,7 @@ export function TelaContas(props: {
   movimentos: Movimento[];
   socios: string[];
   hoje: string;
+  caixaAberto: boolean;
   mes: string;
   abaInicial: string;
 }) {
@@ -444,7 +445,7 @@ export function TelaContas(props: {
         {gav?.tipo === "despesa" && (
           <FormDespesa key={gav.d?.id ?? "nova"} d={gav.d} categorias={categorias} hoje={hoje} pendente={pendente} executar={executar} />
         )}
-        {gav?.tipo === "pagar" && <FormPagar key={gav.c.id} c={gav.c} hoje={hoje} pendente={pendente} executar={executar} />}
+        {gav?.tipo === "pagar" && <FormPagar key={gav.c.id} c={gav.c} hoje={hoje} caixaAberto={props.caixaAberto} pendente={pendente} executar={executar} />}
         {gav?.tipo === "ajuste" && <FormAjuste key={gav.c.id} c={gav.c} pendente={pendente} executar={executar} />}
         {gav?.tipo === "fixa" && <FormFixa key={gav.f?.id ?? "nova"} f={gav.f} categorias={categorias} pendente={pendente} executar={executar} />}
         {gav?.tipo === "retirada" && <FormRetirada socios={socios} hoje={hoje} pendente={pendente} executar={executar} />}
@@ -589,18 +590,32 @@ function FormDespesa({
   );
 }
 
-function FormPagar({ c, hoje, pendente, executar }: { c: ContaAPagar; hoje: string; pendente: boolean; executar: Exec }) {
+function FormPagar({
+  c,
+  hoje,
+  caixaAberto,
+  pendente,
+  executar,
+}: {
+  c: ContaAPagar;
+  hoje: string;
+  caixaAberto: boolean;
+  pendente: boolean;
+  executar: Exec;
+}) {
   const fornecedor = c.origem === "fornecedor";
   const [valor, setValor] = useState(paraCampo(c.saldo ?? 0));
   const [pagoEm, setPagoEm] = useState(hoje);
   const [forma, setForma] = useState("pix");
+  const [doCaixa, setDoCaixa] = useState(false);
+  const usaCaixa = !fornecedor && caixaAberto && forma === "dinheiro" && pagoEm === hoje && doCaixa;
   return (
     <form
       className="fform"
       onSubmit={(e) => {
         e.preventDefault();
         executar(
-          () => (fornecedor ? marcarContaPaga(c.id, pagoEm, forma) : pagarDespesa(c.id, { valor, pago_em: pagoEm, forma: forma as "pix", observacao: "" })),
+          () => (fornecedor ? marcarContaPaga(c.id, pagoEm, forma) : pagarDespesa(c.id, { valor, pago_em: pagoEm, forma: forma as "pix", observacao: "", do_caixa: usaCaixa })),
           "Pagamento registrado.",
         );
       }}
@@ -631,6 +646,13 @@ function FormPagar({ c, hoje, pendente, executar }: { c: ContaAPagar; hoje: stri
           ))}
         </select>
       </label>
+      {!fornecedor && forma === "dinheiro" && pagoEm === hoje && (
+        <label className="check">
+          <input type="checkbox" checked={doCaixa} disabled={!caixaAberto} onChange={(e) => setDoCaixa(e.target.checked)} /> Saiu do dinheiro do caixa
+          (gaveta do balcão)
+          {!caixaAberto && <small className="hint"> — o caixa está fechado</small>}
+        </label>
+      )}
       {fornecedor ? (
         <small className="hint">A conta do fornecedor é paga de uma vez. Se ele cobrou diferente, use “Frete / ajuste” antes.</small>
       ) : (

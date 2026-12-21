@@ -35,6 +35,15 @@ Next.js 16 + Supabase (Auth e Postgres com RLS). Especificação e telas aprovad
 - Regras: a venda conta no dia da aprovação; lucro do pedido = vendido − custo dos itens − frete − ajuste do fornecedor − taxa da maquininha − custos extras ligados ao pedido; lucro do mês = lucro dos pedidos − despesas do mês. Pagar a conta do fornecedor não desconta o lucro de novo. Retirada dos sócios sai do caixa, mas não é despesa. Cartão conta como recebido no dia, já sem a taxa.
 - Taxas da maquininha (débito, crédito à vista, crédito 2x a 12x), limite do MEI e sócios em Configurações.
 
+## Etapa 5 — venda rápida (PDV)
+- **Venda rápida** (`/atendimento/venda-rapida`, atendente e dono): serviços de balcão em cartões com busca; carrinho com − / + e quantidade digitada; desconto; cliente opcional (sem cliente = Consumidor final); Pix, dinheiro, débito, crédito (1x a 12x) ou pagamento dividido; valor recebido e troco; não gera orçamento nem pedido.
+- **Caixa do balcão:** abrir com fundo de troco, suprimento e sangria (com motivo; sangria até o dinheiro da gaveta), fechar com o dinheiro contado (diferença ≠ 0 pede motivo; fechado não aceita mais vendas). Histórico dos caixas fechados.
+- **Dinheiro esperado na gaveta** = fundo + vendas em dinheiro + entradas de pedidos em dinheiro recebidas com o caixa aberto + suprimentos − sangrias − despesas pagas com dinheiro do caixa (opção “Saiu do dinheiro do caixa” ao pagar uma despesa). Pix e cartão ficam fora.
+- **Preço:** tabela do balcão em Configurações (começa em “Cliente final sem aplicação”); cliente cadastrado usa a tabela dele quando há preço. **Preço por quantidade** em Produtos (ex.: xerox R$ 0,50; a partir de 100 cópias, R$ 0,35), valendo para a linha inteira.
+- **Serviços já cadastrados sem preço:** Xerox P&B, Xerox colorida, Impressão P&B, Impressão colorida, Plastificação A4, Encadernação e Digitalização.
+- **Financeiro:** a venda conta uma vez em vendido, recebido, caixa do dia, limite do MEI e rankings; custo copiado na hora da venda; cartão com taxa da maquininha. Abertura, suprimento, sangria e diferença de fechamento não são receita, despesa nem lucro.
+- **Cancelar venda:** a atendente cancela com motivo enquanto o caixa está aberto; depois do fechamento, só o dono. Nada é apagado. A mesma venda enviada duas vezes (clique duplo, internet lenta) é gravada uma vez só.
+
 ## Supabase CLI
 Use sempre `bash scripts/supabase.sh <comando>` (ex.: `bash scripts/supabase.sh projects list`, `bash scripts/supabase.sh db push --remote --dry-run`). O script carrega `SUPABASE_ACCESS_TOKEN` do `.env.local` (fora do Git) e não depende do login compartilhado do Windows. Antes de gravar, confira que o alvo é **Sistema Innovax (yffqxjklmsvyngnwpcoq)**.
 
@@ -55,10 +64,10 @@ Use sempre `bash scripts/supabase.sh <comando>` (ex.: `bash scripts/supabase.sh 
 
 ## Rodar e testar
 - `npm run dev` → http://localhost:3000
-- `npm test` — margem (CALC-03, CALC-04), conversão de valores, bobina/emenda e laser.
+- `npm test` — margem (CALC-03, CALC-04), conversão de valores, bobina/emenda, laser e carrinho da venda rápida (63 testes).
 - `npm run usuarios:teste` — cria/recria os logins de teste (dono e atendente) com senha nova, salvos em `scripts/logins-teste.json` (fora do git).
-- `npm run test:nuvem` — entra com esses logins no banco da nuvem e confere as permissões (115 testes, etapas 1 a 4).
-- `npm run test:banco` — aplica as migrações num Postgres em memória (PGlite) e roda os testes de permissão e de contas das etapas 1 a 4 (201), sem tocar na nuvem.
+- `npm run test:nuvem` — entra com esses logins no banco da nuvem e confere as permissões (144 testes, etapas 1 a 5).
+- `npm run test:banco` — aplica as migrações num Postgres em memória (PGlite) e roda os testes de permissão e de contas das etapas 1 a 5 (253, incluindo PDV-01 a PDV-06), sem tocar na nuvem.
 - `supabase db query --linked -f supabase/tests/rls_etapa1.sql` — permissões por perfil e restrições do banco; roda numa transação desfeita no fim (não grava nada).
 - `npm run typecheck`, `npm run lint`, `npm run build`.
 
@@ -80,5 +89,5 @@ Use sempre `bash scripts/supabase.sh <comando>` (ex.: `bash scripts/supabase.sh 
 - Cadastrar os adicionais (papel “adicional”) e o produto de aplicação, com preços e custos.
 - Cadastrar as taxas reais da maquininha e conferir o limite do MEI vigente (Configurações).
 - Informar todo mês o valor do DAS MEI (Financeiro → Contas a pagar).
-- Venda rápida de balcão (xerox, impressão, abertura e fechamento de caixa): etapa separada, logo depois desta.
-- Antes de usar de verdade: convites dos e-mails reais, desativar logins de teste, apagar orçamentos/pedidos de teste (clientes “Cliente Teste E2E”) e zerar a numeração.
+- Preencher os preços (e faixas por quantidade) dos serviços do balcão em Produtos; cadastrar o custo por unidade para ver o lucro.
+- Antes de usar de verdade: convites dos e-mails reais, desativar logins de teste, apagar orçamentos/pedidos de teste (clientes “Cliente Teste E2E”), o caixa nº 1 e as vendas nº 1 e 2 do teste do balcão (canceladas) e zerar a numeração.

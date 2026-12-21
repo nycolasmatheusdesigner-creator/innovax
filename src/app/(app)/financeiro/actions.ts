@@ -95,7 +95,13 @@ export async function cancelarDespesa(id: string, motivo: string): Promise<Respo
   return rpc("cancelar_despesa", { p_id: id, p_motivo: motivo.trim().slice(0, 300), p_ator: u.id });
 }
 
-const esquemaPagamento = z.object({ valor: z.string(), pago_em: z.iso.date(), forma: z.enum(MEIOS), observacao: texto(300) });
+const esquemaPagamento = z.object({
+  valor: z.string(),
+  pago_em: z.iso.date(),
+  forma: z.enum(MEIOS),
+  observacao: texto(300),
+  do_caixa: z.boolean().default(false),
+});
 
 export async function pagarDespesa(id: string, campos: z.input<typeof esquemaPagamento>): Promise<Resposta> {
   const u = await dono();
@@ -103,7 +109,9 @@ export async function pagarDespesa(id: string, campos: z.input<typeof esquemaPag
   const lido = esquemaPagamento.safeParse(campos);
   const valor = dinheiro(campos.valor);
   if (!uuid.safeParse(id).success || !lido.success || !valor) return INVALIDO;
-  return rpc("pagar_despesa", { p_id: id, p: { ...lido.data, valor }, p_ator: u.id });
+  const r = await rpc("pagar_despesa", { p_id: id, p: { ...lido.data, valor }, p_ator: u.id });
+  if (r.ok && lido.data.do_caixa) revalidatePath("/atendimento", "layout");
+  return r;
 }
 
 export async function cancelarPagamentoDespesa(id: string, motivo: string): Promise<Resposta> {

@@ -234,6 +234,21 @@ function ConsultaProduto({
             );
           })}
       </div>
+      {p.faixas.length > 0 && (
+        <>
+          <h3>Preço por quantidade</h3>
+          <div>
+            {p.faixas.map((f) => (
+              <div key={`${f.tabela_id}${f.a_partir_de}`} className="price-row">
+                <span>
+                  {tabelas.find((t) => t.id === f.tabela_id)?.nome ?? "Tabela"} · a partir de {f.a_partir_de} un.
+                </span>
+                <strong>{formatarReais(f.preco)}</strong>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
       {usaBobina(p.unidade) && (
         <>
           <h3>Bobina e corte</h3>
@@ -273,6 +288,7 @@ type Rascunho = {
   precos: Record<string, string>;
   custos: { id: string | null; fornecedor_id: string; custo: string; padrao: boolean }[];
   larguras: { fornecedor_id: string; largura_m: string }[];
+  faixas: { tabela_id: string; a_partir_de: string; preco: string }[];
 };
 
 function rascunhoInicial(p: ProdutoDono | null): Rascunho {
@@ -294,6 +310,7 @@ function rascunhoInicial(p: ProdutoDono | null): Rascunho {
       precos: {},
       custos: [{ id: null, fornecedor_id: "", custo: "", padrao: true }],
       larguras: [],
+      faixas: [],
     };
   }
   return {
@@ -315,6 +332,7 @@ function rascunhoInicial(p: ProdutoDono | null): Rascunho {
       ? p.custos.map((c) => ({ id: c.id, fornecedor_id: c.fornecedor_id ?? "", custo: paraCampo(c.custo, 4), padrao: c.padrao }))
       : [{ id: null, fornecedor_id: "", custo: "", padrao: true }],
     larguras: p.larguras.map((l) => ({ fornecedor_id: l.fornecedor_id ?? "", largura_m: paraCampo(l.largura_m, 3) })),
+    faixas: p.faixas.map((f) => ({ tabela_id: f.tabela_id, a_partir_de: String(f.a_partir_de), preco: paraCampo(f.preco) })),
   };
 }
 
@@ -392,6 +410,7 @@ function FormularioProduto({
       padrao: c.padrao,
     })),
     larguras: r.larguras.map((l) => ({ fornecedor_id: l.fornecedor_id || null, largura_m: l.largura_m })),
+    faixas: r.unidade === "unidade" ? r.faixas.map((f) => ({ tabela_id: f.tabela_id, a_partir_de: f.a_partir_de.trim(), preco: f.preco })) : [],
   });
   const mensagensCampos = Object.values(estado.campos ?? {});
 
@@ -565,6 +584,63 @@ function FormularioProduto({
         Margem inferior a {minimo}% sinalizada em vermelho. Lucro bruto unitário não inclui despesas indiretas, impostos ou taxas.
         Tabela sem preço deixa o produto fora dos orçamentos dessa tabela.
       </div>
+
+      {r.unidade === "unidade" && (
+        <fieldset>
+          <legend>Preço por quantidade</legend>
+          <span className="hint">
+            O preço da tabela vale a partir de 1 unidade. Cada faixa troca o preço de todas as unidades da linha. Ex.: xerox a R$ 0,50; a partir de 100
+            cópias, R$ 0,35. Usado na venda rápida.
+          </span>
+          {r.faixas.map((f, i) => (
+            <div key={i} className="faixa-row">
+              <select
+                aria-label="Tabela da faixa"
+                value={f.tabela_id}
+                onChange={(e) => alterar("faixas", r.faixas.map((x, j) => (j === i ? { ...x, tabela_id: e.target.value } : x)))}
+              >
+                <option value="">Tabela</option>
+                {tabelasVisiveis.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.nome}
+                  </option>
+                ))}
+              </select>
+              <input
+                inputMode="numeric"
+                aria-label="A partir de quantas unidades"
+                placeholder="A partir de (un.)"
+                value={f.a_partir_de}
+                onChange={(e) =>
+                  alterar("faixas", r.faixas.map((x, j) => (j === i ? { ...x, a_partir_de: e.target.value.replace(/\D/g, "").slice(0, 7) } : x)))
+                }
+              />
+              <input
+                inputMode="decimal"
+                aria-label="Preço por unidade nesta faixa"
+                placeholder="R$ por un."
+                value={f.preco}
+                onChange={(e) => alterar("faixas", r.faixas.map((x, j) => (j === i ? { ...x, preco: e.target.value } : x)))}
+              />
+              <button type="button" className="editclient" aria-label="Remover faixa" onClick={() => alterar("faixas", r.faixas.filter((_, j) => j !== i))}>
+                ✕
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            className="editclient"
+            onClick={() =>
+              alterar("faixas", [
+                ...r.faixas,
+                { tabela_id: r.faixas.at(-1)?.tabela_id ?? tabelasVisiveis.find((t) => r.precos[t.id])?.id ?? "", a_partir_de: "", preco: "" },
+              ])
+            }
+          >
+            + Adicionar faixa
+          </button>
+        </fieldset>
+      )}
 
       {usaBobina(r.unidade) && (
         <fieldset>

@@ -2,6 +2,9 @@
 
 export type Resumo = {
   pedidos: number;
+  /** Vendas do balcão (venda rápida) no período; já somadas em vendido, custo, taxas e lucro. */
+  vendas_balcao: number;
+  vendido_balcao: number;
   vendido: number;
   custo_itens: number;
   frete: number;
@@ -32,8 +35,8 @@ export type FinanceiroMes = {
   formas: { forma: string; valor: number; taxa: number }[];
   produtos: { produto_id: string; nome: string; itens: number; vendido: number; custo: number | null; lucro: number | null; incompleto: boolean }[];
   origem: { origem: "casa" | "terceirizado"; vendido: number; lucro: number | null }[];
-  tabelas: { nome: string; pedidos: number; vendido: number; lucro: number }[];
-  clientes: { cliente_id: string; nome: string; pedidos: number; vendido: number; lucro: number }[];
+  tabelas: { nome: string; pedidos: number; balcao: number; vendido: number; lucro: number }[];
+  clientes: { cliente_id: string | null; nome: string; pedidos: number; balcao: number; vendido: number; lucro: number }[];
   retiradas: { socio: string; valor: number }[];
   mei: { ano: number; limite: number; vendido: number };
   equilibrio: number | null;
@@ -113,6 +116,12 @@ export function margem(lucro: number, vendido: number): number | null {
 export function situacaoMei(vendido: number, limite: number): { pct: number; alerta: boolean; passou: boolean } {
   const p = limite > 0 ? (vendido / limite) * 100 : 0;
   return { pct: p, alerta: p >= 80, passou: p >= 100 };
+}
+
+/** "3 pedido(s) e 2 venda(s) no balcão" (só mostra o que existe). */
+export function contagem(pedidos: number, balcao: number): string {
+  const partes = [Number(pedidos) > 0 ? `${pedidos} pedido(s)` : null, Number(balcao) > 0 ? `${balcao} venda(s) no balcão` : null].filter(Boolean);
+  return partes.length ? partes.join(" e ") : "0 pedido(s)";
 }
 
 /** Taxas do crédito parcelado: {"2": 4.5} ↔ lista de 2 a 12. */

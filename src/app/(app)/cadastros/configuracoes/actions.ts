@@ -23,6 +23,7 @@ const esquema = z.object({
   armazenamento_limite_mb: z.coerce.number().int("Use um número inteiro.").min(1, "Mínimo 1 MB.").max(10000000),
   msg_cobranca: z.string().trim().min(1, "Campo obrigatório.").max(1000, "Use no máximo 1000 caracteres."),
   limite_mei: decimalObrigatorio(2, 999999999),
+  tabela_balcao_id: z.uuid("Escolha a tabela de preço do balcão."),
   socios: z
     .string()
     .transform((v) => [...new Set(v.split(",").map((x) => x.trim()).filter(Boolean))])

@@ -17,11 +17,14 @@ const TABELAS = ["usuarios", "tabelas_preco", "clientes", "fornecedores", "forne
   "orcamentos", "orcamento_itens", "orcamento_item_adicionais", "orcamento_item_custos", "orcamento_contadores",
   "pedidos", "pedido_itens", "pedido_item_adicionais", "pedido_item_custos", "pedido_parcelas", "pedido_recebimentos",
   "pedido_arquivos", "pedido_historico", "pedido_contadores", "compras", "compra_itens", "compra_item_custos", "contas_pagar",
-  "taxas_maquininha", "recebimento_taxas", "categorias_despesa", "despesas_fixas", "despesas", "despesa_pagamentos", "retiradas_socios"];
+  "taxas_maquininha", "recebimento_taxas", "categorias_despesa", "despesas_fixas", "despesas", "despesa_pagamentos", "retiradas_socios",
+  "produto_faixas", "caixa_sessoes", "caixa_movimentos", "vendas_balcao", "venda_itens", "venda_item_custos", "venda_pagamentos",
+  "venda_pagamento_taxas"];
 const CUSTOS = ["produto_custos", "fornecedor_custos", "materiais", "produto_composicao", "auditoria",
   "orcamento_item_custos", "orcamento_contadores",
   "pedido_item_custos", "compra_item_custos", "contas_pagar", "pedido_contadores",
-  "taxas_maquininha", "recebimento_taxas", "categorias_despesa", "despesas_fixas", "despesas", "despesa_pagamentos", "retiradas_socios"];
+  "taxas_maquininha", "recebimento_taxas", "categorias_despesa", "despesas_fixas", "despesas", "despesa_pagamentos", "retiradas_socios",
+  "venda_item_custos", "venda_pagamento_taxas"];
 
 let ok = 0, falhas = 0;
 const conferir = (nome, passou, detalhe = "") => {
@@ -147,6 +150,27 @@ for (const [t, min] of [["tabelas_preco", 4], ["fornecedores", 2], ["produtos", 
   conferir("não lança despesa direto", !!dp.error);
 }
 
+{
+  // Etapa 5: a atendente opera o caixa só pelo servidor e não vê custos das vendas.
+  const zero = "00000000-0000-0000-0000-000000000000";
+  for (const t of ["produto_faixas", "caixa_sessoes", "caixa_movimentos", "vendas_balcao", "venda_itens", "venda_pagamentos"]) {
+    const r = await contar(at, t);
+    conferir(`lê ${t} (equipe)`, !r.erro, r.erro);
+  }
+  for (const [fn, args] of [["finalizar_venda", { p: {}, p_ator: null }], ["abrir_caixa", { p_fundo: 0, p_ator: null }],
+    ["fechar_caixa", { p: {}, p_ator: null }], ["movimentar_caixa", { p: {}, p_ator: null }],
+    ["cancelar_venda", { p_id: zero, p_motivo: "x", p_ator: null }], ["caixa_situacao", {}], ["lucros_balcao", { p_inicio: "2026-12-01", p_fim: "2026-12-31" }]]) {
+    const r = await at.rpc(fn, args);
+    conferir(`não executa ${fn}`, !!r.error);
+  }
+  const cx = await at.from("caixa_sessoes").insert({ aberto_por: zero, fundo: 0 });
+  conferir("não abre caixa direto na tabela", !!cx.error);
+  const { data: xerox } = await at.from("produtos").select("id").eq("nome", "Xerox P&B").maybeSingle();
+  const { data: tab } = await at.from("tabelas_preco").select("id").limit(1).single();
+  const fx = await at.from("produto_faixas").insert({ produto_id: xerox?.id ?? zero, tabela_id: tab?.id ?? zero, a_partir_de: 99999, preco: 0.01 });
+  conferir("não cadastra faixa de preço", !!fx.error);
+}
+
 console.log("Dono:");
 const dono = await entrar("dono");
 for (const [t, min] of [["produto_custos", 2], ["fornecedor_custos", 2], ["auditoria", 1], ["usuarios", 2]]) {
@@ -155,9 +179,9 @@ for (const [t, min] of [["produto_custos", 2], ["fornecedor_custos", 2], ["audit
 }
 {
   const { data } = await dono.from("produto_custos").select("custo,padrao,fornecedores(nome)");
-  const padrao = data?.find((x) => x.padrao);
+  const padrao = data?.find((x) => x.padrao && x.fornecedores?.nome);
   conferir("custo padrão do adesivo = R$ 30 (Gráfica Inovar)", padrao?.fornecedores?.nome === "Gráfica Inovar" && Number(padrao.custo) === 30);
-  const { data: precos } = await dono.from("produto_precos").select("preco,tabelas_preco(nome)");
+  const { data: precos } = await dono.from("produto_precos").select("preco,tabelas_preco(nome),produtos!inner(nome)").eq("produtos.nome", "Adesivo vinil impresso");
   const mapa = Object.fromEntries((precos ?? []).map((p) => [p.tabelas_preco.nome, Number(p.preco)]));
   conferir("preços 55 / 80 / 100 / 110", mapa["Revenda"] === 55 && mapa["Cliente final sem aplicação"] === 80 &&
     mapa["Cliente final com aplicação"] === 100 && mapa["Cliente final com urgência"] === 110, JSON.stringify(mapa));
@@ -181,6 +205,17 @@ for (const [t, min] of [["produto_custos", 2], ["fornecedor_custos", 2], ["audit
   conferir("dono lê as taxas da maquininha", tx?.length === 1);
   const { data: c2 } = await dono.from("configuracoes").select("limite_mei, socios").eq("id", 1).single();
   conferir("limite do MEI e sócios nas configurações", Number(c2?.limite_mei) > 0 && c2?.socios?.includes("Nycolas") && c2?.socios?.includes("Álvaro"));
+  const { data: balcao } = await dono.from("produtos").select("nome").eq("venda_rapida", true).eq("unidade", "unidade");
+  const nomesBalcao = (balcao ?? []).map((x) => x.nome);
+  conferir("serviços do balcão cadastrados (xerox, impressão, plastificação, encadernação, digitalização)",
+    ["Xerox P&B", "Xerox colorida", "Impressão P&B", "Impressão colorida", "Plastificação A4", "Encadernação", "Digitalização"].every((n) => nomesBalcao.includes(n)),
+    nomesBalcao.join(", "));
+  const { data: c3 } = await dono.from("configuracoes").select("tabela_balcao_id, tabelas_preco!configuracoes_tabela_balcao_id_fkey(nome)").eq("id", 1).single();
+  conferir("tabela do balcão = Cliente final sem aplicação", c3?.tabelas_preco?.nome === "Cliente final sem aplicação", JSON.stringify(c3));
+  const vc = await contar(dono, "venda_item_custos");
+  conferir("dono lê custos das vendas do balcão", !vc.erro, vc.erro);
+  const ab = await dono.rpc("abrir_caixa", { p_fundo: 0, p_ator: null });
+  conferir("nem o dono abre o caixa direto (só o servidor)", !!ab.error);
   const r2 = await dono.rpc("financeiro_mes", { p_mes: "2026-12-01" });
   conferir("nem o dono chama o relatório direto (só o servidor)", !!r2.error);
 }

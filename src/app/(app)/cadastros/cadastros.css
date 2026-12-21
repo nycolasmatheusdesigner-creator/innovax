@@ -19,3 +19,5 @@
 
 .configform{max-width:820px;min-height:0}
 .alert-ok{background:#e1f2ec;color:#24734d;border-color:#c4e6d6}
+
+.faixa-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,.8fr) auto;gap:8px;align-items:center}@media(max-width:700px){.faixa-row{grid-template-columns:1fr 1fr}.faixa-row select{grid-column:1/-1}}

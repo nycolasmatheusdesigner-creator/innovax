@@ -16,6 +16,8 @@ export type ProdutoComercial = {
   forma_laser_padrao: string | null;
   precos: { tabela_id: string; preco: number }[];
   larguras: { fornecedor_id: string | null; largura_m: number }[];
+  /** Preço por faixa de quantidade (produtos por unidade, usado na venda rápida). */
+  faixas: { tabela_id: string; a_partir_de: number; preco: number }[];
 };
 
 export type CustoProduto = { id: string; fornecedor_id: string | null; custo: number | null; padrao: boolean };

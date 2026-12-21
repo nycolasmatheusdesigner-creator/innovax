@@ -67,6 +67,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ["Tabelas de preço", tabelas, "Condições ativas", "Financeiro", "#e1f2ec", "#24734d", "/cadastros/tabelas"],
   ];
   const atalhos: [string, NomeIcone, string, string][] = [
+    ["Venda rápida", "Atendimento", "Balcão: xerox, impressão, plastificação, troco e caixa.", "/atendimento/venda-rapida"],
     ["Clientes", "Cadastros", "Carteira e tabela de preço de cada cliente.", "/cadastros/clientes"],
     ["Fornecedores", "Terceirizados", "Terceirizados, prazos e condições.", "/cadastros/fornecedores"],
     ["Produtos", "Pedidos", "Catálogo, unidades e preços por tabela.", "/cadastros/produtos"],
@@ -74,7 +75,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ["Orçamentos", "Orçamentos", "Propostas com preço automático, PDF e WhatsApp.", "/orcamentos"],
     ["Pedidos", "Pedidos", "Etapas, artes, pagamentos e prazos de cada pedido.", "/pedidos"],
     ["Terceirizados", "Terceirizados", "O que foi pedido a cada fornecedor e o que está atrasado.", "/terceirizados"],
-    ["Produção", "Produção", "Disponível na etapa 5.", "/producao"],
+    ["Produção", "Produção", "Disponível na etapa 6.", "/producao"],
     ...(usuario.perfil === "dono"
       ? ([["Financeiro", "Financeiro", "Vendas, lucro, contas a pagar e a receber, caixa do dia.", "/financeiro"]] as [string, NomeIcone, string, string][])
       : ([["A receber", "Financeiro", "Quem está devendo, com cobrança pelo WhatsApp.", "/pedidos/receber"]] as [string, NomeIcone, string, string][])),
@@ -98,8 +99,8 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
             <Link className="primary" href="/orcamentos/novo">
               + Novo orçamento
             </Link>
-            <Link className="ghost" href="/cadastros/clientes">
-              Clientes →
+            <Link className="ghost" href="/atendimento/venda-rapida">
+              Venda rápida →
             </Link>
           </div>
         )}
@@ -149,8 +150,8 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
           <div className="metrics">
             {(
               [
-                ["Hoje", fin.dia.vendido, fin.dia.lucro_pedidos, "lucro dos pedidos"],
-                ["Nesta semana", fin.semana.vendido, fin.semana.lucro_pedidos, "lucro dos pedidos"],
+                ["Hoje", fin.dia.vendido, fin.dia.lucro_pedidos, "lucro das vendas"],
+                ["Nesta semana", fin.semana.vendido, fin.semana.lucro_pedidos, "lucro das vendas"],
                 ["Neste mês", fin.mes.atual.vendido, fin.mes.atual.lucro, "lucro após despesas"],
               ] as const
             ).map(([titulo, vendido, lucro, rotulo]) => (
@@ -201,7 +202,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
             ? "Perfil Dono — acesso administrativo, incluindo custos e lucros."
             : usuario.perfil === "atendente"
               ? "Perfil Atendente — acesso operacional, sem custos ou lucros."
-              : "Perfil Produção — acesso à fila de serviços (disponível na etapa 5)."}
+              : "Perfil Produção — acesso à fila de serviços (disponível na etapa 6)."}
         </p>
       </div>
     </>

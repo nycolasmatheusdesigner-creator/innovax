@@ -9,7 +9,8 @@ export const metadata: Metadata = { title: "Produtos" };
 const COLUNAS_COMERCIAIS =
   "id, nome, categoria, unidade, tipo, papel, venda_rapida, ativo, cobrar_area_consumida, margem_corte_cm, " +
   "sobreposicao_emenda_cm, usa_laser, tempo_corte_min, forma_laser_padrao, " +
-  "precos:produto_precos(tabela_id, preco), larguras:produto_larguras(fornecedor_id, largura_m)";
+  "precos:produto_precos(tabela_id, preco), larguras:produto_larguras(fornecedor_id, largura_m), " +
+  "faixas:produto_faixas(tabela_id, a_partir_de, preco)";
 
 export default async function PaginaProdutos() {
   const usuario = await exigirEquipe();
@@ -24,6 +25,7 @@ export default async function PaginaProdutos() {
   const comerciais = (produtos ?? []).map((p) => ({
     ...p,
     larguras: [...p.larguras].sort((a, b) => a.largura_m - b.largura_m),
+    faixas: [...(p.faixas ?? [])].sort((a, b) => a.a_partir_de - b.a_partir_de),
   }));
 
   if (!dono) {

@@ -19,6 +19,7 @@ export default async function PaginaContas({ searchParams }: PageProps<"/finance
   const admin = criarClienteAdmin();
   await admin.rpc("gerar_despesas_fixas", { p_competencia: hoje });
   const supabase = await criarClienteServidor();
+  const { data: caixa } = await admin.from("caixa_sessoes").select("id").is("fechado_em", null).maybeSingle();
   const [contas, despesas, categorias, fixas, movimentos, conf] = await Promise.all([
     admin.rpc("contas_a_pagar"),
     supabase
@@ -61,6 +62,7 @@ export default async function PaginaContas({ searchParams }: PageProps<"/finance
         movimentos={((movimentos.data ?? []) as Movimento[]).filter((x) => x.tipo !== "recebimento")}
         socios={conf.data?.socios ?? []}
         hoje={hoje}
+        caixaAberto={Boolean(caixa)}
         mes={inicio}
         abaInicial={typeof aba === "string" ? aba : "pagar"}
       />

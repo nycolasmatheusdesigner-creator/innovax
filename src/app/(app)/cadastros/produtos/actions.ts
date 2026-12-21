@@ -43,6 +43,20 @@ const esquema = z
     larguras: z
       .array(z.object({ fornecedor_id: uuidOuNulo, largura_m: decimalObrigatorio(3, 10) }))
       .max(50),
+    faixas: z
+      .array(
+        z.object({
+          tabela_id: z.uuid("Escolha a tabela da faixa."),
+          a_partir_de: z.coerce
+            .number("Informe a quantidade da faixa.")
+            .int("Quantidade da faixa: número inteiro.")
+            .min(2, "A faixa começa em 2 unidades ou mais.")
+            .max(1000000, "Quantidade da faixa muito alta."),
+          preco: decimalObrigatorio(2, 10000000),
+        }),
+      )
+      .max(60)
+      .default([]),
   })
   .superRefine((p, ctx) => {
     if (p.custos.filter((c) => c.padrao).length !== 1) {
@@ -68,6 +82,10 @@ const esquema = z
     if (p.larguras.some((l) => l.largura_m === "0.000")) {
       ctx.addIssue({ code: "custom", path: ["larguras"], message: "A largura precisa ser maior que zero." });
     }
+    const faixas = p.faixas.map((f) => `${f.tabela_id}|${f.a_partir_de}`);
+    if (new Set(faixas).size !== faixas.length) {
+      ctx.addIssue({ code: "custom", path: ["faixas"], message: "Há duas faixas com a mesma quantidade na mesma tabela." });
+    }
     if (p.usa_laser && !p.forma_laser_padrao) {
       ctx.addIssue({ code: "custom", path: ["forma_laser_padrao"], message: "Escolha a forma padrão do corte a laser." });
     }
@@ -91,6 +109,7 @@ export async function salvarProduto(_: EstadoForm, formData: FormData): Promise<
     ...p,
     precos: p.precos.filter((x) => x.preco !== null),
     larguras: usaBobina(p.unidade) ? p.larguras : [],
+    faixas: p.unidade === "unidade" ? p.faixas : [],
     forma_laser_padrao: p.usa_laser ? p.forma_laser_padrao : null,
     tempo_corte_min: p.usa_laser ? p.tempo_corte_min : null,
   };

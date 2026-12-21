@@ -24,6 +24,7 @@ export type Configuracoes = {
   msg_cobranca: string;
   limite_mei: number;
   socios: string[];
+  tabela_balcao_id: string | null;
   taxas: { debito_pct: number | null; credito_vista_pct: number | null; credito_parcelado: Record<string, number> };
 };
 
@@ -36,7 +37,7 @@ const MENSAGENS: [keyof Configuracoes, string][] = [
   ["msg_cobranca", "Cobrança de parcela (use também {valor})"],
 ];
 
-export function FormularioConfiguracoes({ config }: { config: Configuracoes }) {
+export function FormularioConfiguracoes({ config, tabelas }: { config: Configuracoes; tabelas: { id: string; nome: string }[] }) {
   const [estado, acao, enviando] = useEnvio<EstadoForm>(salvarConfiguracoes, {});
   return (
     <form className="surface clientform configform" onSubmit={acao}>
@@ -96,6 +97,22 @@ export function FormularioConfiguracoes({ config }: { config: Configuracoes }) {
           <ErroCampo campos={estado.campos} nome="socios" />
         </label>
       </div>
+      <h3>Venda rápida (balcão)</h3>
+      <label>
+        Tabela de preço do balcão
+        <select name="tabela_balcao_id" required defaultValue={config.tabela_balcao_id ?? ""}>
+          <option value="" disabled>
+            Escolha a tabela
+          </option>
+          {tabelas.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.nome}
+            </option>
+          ))}
+        </select>
+        <span className="hint">Preço usado para quem não tem cadastro (Consumidor final). Cliente cadastrado usa a tabela dele quando o serviço tem preço nela.</span>
+        <ErroCampo campos={estado.campos} nome="tabela_balcao_id" />
+      </label>
       <h3>Taxas da maquininha (%)</h3>
       <span className="hint">Deixe em branco o que ainda não sabe. Cada recebimento no cartão guarda a taxa do dia e desconta do lucro do pedido.</span>
       <div className="pair">

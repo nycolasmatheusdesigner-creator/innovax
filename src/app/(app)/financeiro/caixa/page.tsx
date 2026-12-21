@@ -21,7 +21,20 @@ export default async function PaginaCaixa({ searchParams }: PageProps<"/financei
   const { data: dataParam } = await searchParams;
   const hoje = hojeBahia();
   const dia = typeof dataParam === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dataParam) && !Number.isNaN(Date.parse(dataParam)) ? dataParam : hoje;
-  const { data } = await criarClienteAdmin().rpc("movimentos_caixa", { p_inicio: dia, p_fim: dia });
+  const admin = criarClienteAdmin();
+  const [{ data }, { data: sessoes }, { data: usuarios }] = await Promise.all([
+    admin.rpc("movimentos_caixa", { p_inicio: dia, p_fim: dia }),
+    // Caixas do balcão abertos neste dia (horário da Bahia, UTC−3).
+    admin
+      .from("caixa_sessoes")
+      .select("id, numero, aberto_em, aberto_por, fundo, fechado_em, fechado_por, esperado, contado, diferenca, justificativa")
+      .gte("aberto_em", `${dia}T00:00:00-03:00`)
+      .lt("aberto_em", `${outroDia(dia, 1)}T00:00:00-03:00`)
+      .order("aberto_em"),
+    admin.from("usuarios").select("id, nome"),
+  ]);
+  const nome = new Map((usuarios ?? []).map((u) => [u.id as string, u.nome as string]));
+  const horaBR = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Bahia" });
   const movs = ((data ?? []) as Mov[]).sort((a, b) => (a.tipo === "recebimento" ? 0 : 1) - (b.tipo === "recebimento" ? 0 : 1));
 
   const formas = new Map<string, { entrou: number; taxa: number; saiu: number }>();
@@ -105,6 +118,32 @@ export default async function PaginaCaixa({ searchParams }: PageProps<"/financei
           </div>
         )}
       </section>
+
+      {(sessoes ?? []).length > 0 && (
+        <section className="surface fsec" style={{ marginBottom: 18 }}>
+          <h2>Caixa do balcão (venda rápida)</h2>
+          <div className="fcaixa">
+            {(sessoes ?? []).map((s) => (
+              <div key={s.id}>
+                <span>
+                  Caixa nº {s.numero} · {nome.get(s.aberto_por) ?? "—"} às {horaBR(s.aberto_em)}
+                </span>
+                <b className={s.fechado_em && Number(s.diferenca) !== 0 ? "fneg" : undefined}>
+                  {s.fechado_em ? `Diferença ${brl(s.diferenca)}` : "Aberto"}
+                </b>
+                <small>
+                  Fundo {brl(s.fundo)}
+                  {s.fechado_em
+                    ? ` · esperado ${brl(s.esperado)} · contado ${brl(s.contado)} · fechado por ${nome.get(s.fechado_por ?? "") ?? "—"} às ${horaBR(s.fechado_em)}`
+                    : ""}
+                  {s.justificativa ? ` · motivo: ${s.justificativa}` : ""}
+                </small>
+              </div>
+            ))}
+          </div>
+          <p className="hint">Abertura, suprimento e sangria só mexem na gaveta: não entram como entrada nem saída. A diferença do fechamento não muda o lucro.</p>
+        </section>
+      )}
 
       <section className="surface clienttable">
         <div className="clienttools">
